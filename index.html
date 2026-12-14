@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBMKMOC — Creative Hub & Digital Ecosystem</title>
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-mid: #0d162c;
+      --emerald: #10b981;
+      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --crimson: #f43f5e;
+      --glass-bg: rgba(10, 15, 30, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 75% 18%, #162647 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* FULL-SCREEN AMBIENT CANVAS (Fireflies, Mist, & Shooting Stars) */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* SCENIC ARTWORK LAYER: GLOWING MOON, DRIFTING CLOUDS & SILHOUETTE RIDGE */
+    .scenic-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .moon {
+      position: absolute;
+      top: 7%;
+      right: 11%;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffbeb 0%, #fde68a 45%, rgba(245, 158, 11, 0.15) 75%, transparent 100%);
+      box-shadow: 0 0 80px rgba(253, 230, 138, 0.35), 0 0 160px rgba(16, 185, 129, 0.15);
+      animation: moonPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes moonPulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .cloud {
+      position: absolute;
+      background: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(18px);
+    }
+
+    .cloud-1 { width: 520px; height: 110px; top: 10%; left: -20%; animation: driftCloud 55s linear infinite; }
+    .cloud-2 { width: 680px; height: 140px; top: 22%; left: -35%; animation: driftCloud 78s linear infinite 12s; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(-10vw); }
+      to { transform: translateX(130vw); }
+    }
+
+    /* FOREGROUND SWAYING BOTANICAL SILHOUETTES (NATURAL WIND PHYSICS) */
+    .foliage-layer {
+      position: fixed;
+      bottom: -10px;
+      left: 0;
+      width: 100%;
+      height: 300px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .foliage-left {
+      position: absolute;
+      bottom: 0;
+      left: -20px;
+      width: 340px;
+      height: 320px;
+    }
+
+    .foliage-right {
+      position: absolute;
+      bottom: 0;
+      right: -20px;
+      width: 360px;
+      height: 320px;
+      transform: scaleX(-1);
+    }
+
+    /* MAIN CONTENT CONTAINER */
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 8rem;
+    }
+
+    /* TOP FLOATING TERMINAL / STATUS BAR */
+    .hud-terminal {
+      background: rgba(6, 10, 20, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 1rem 1.4rem;
+      margin-bottom: 2.5rem;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-prompt {
+      color: var(--emerald);
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: var(--emerald);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #a7f3d0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: ping 2s infinite;
+    }
+
+    @keyframes ping {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* HERO SECTION */
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #ffffff 15%, #a7f3d0 55%, #f59e0b 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(16, 185, 129, 0.25));
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 1.8rem;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #04130d;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(16, 185, 129, 0.55);
+    }
+
+    .btn-glass {
+      background: var(--glass-bg);
+      border-color: var(--glass-border);
+      color: var(--text-main);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-glass:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    /* INTERACTIVE GLASS CARDS GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent, var(--emerald));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .orb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent, var(--emerald));
+      box-shadow: 0 0 12px var(--accent, var(--emerald));
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DYNAMIC PARTICLE & FIREFLY LAYER -->
+  <canvas id="ambientCanvas"></canvas>
+
+  <!-- SCENIC MOON & CLOUDS -->
+  <div class="scenic-backdrop">
+    <div class="moon"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+  </div>
+
+  <!-- SWAYING BOTANICAL SILHOUETTES -->
+  <div class="foliage-layer">
+    <svg class="foliage-left" viewBox="0 0 300 300">
+      <g class="wind-stalk" data-speed="1.1" data-phase="0" style="transform-origin: 60px 300px;">
+        <path d="M60,300 Q45,180 85,50" stroke="#0b1f1d" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M85,50 Q120,65 135,95 Q105,80 85,50 Z" fill="#0f2e2a"/>
+        <path d="M72,110 Q30,115 15,140 Q45,130 72,110 Z" fill="#0f2e2a"/>
+        <path d="M63,175 Q105,175 125,205 Q92,192 63,175 Z" fill="#0b1f1d"/>
+      </g>
+      <g class="wind-stalk" data-speed="1.4" data-phase="1.3" style="transform-origin: 120px 300px;">
+        <path d="M120,300 Q135,200 165,95" stroke="#081716" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M165,95 Q205,105 220,130 Q188,118 165,95 Z" fill="#0d2623"/>
+        <path d="M148,155 Q110,160 95,185 Q125,172 148,155 Z" fill="#0d2623"/>
+      </g>
+    </svg>
+
+    <svg class="foliage-right" viewBox="0 0 300 300">
+      <g class="wind-stalk" data-speed="1.2" data-phase="0.7" style="transform-origin: 60px 300px;">
+        <path d="M60,300 Q45,180 85,50" stroke="#0b1f1d" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M85,50 Q120,65 135,95 Q105,80 85,50 Z" fill="#0f2e2a"/>
+        <path d="M72,110 Q30,115 15,140 Q45,130 72,110 Z" fill="#0f2e2a"/>
+      </g>
+      <g class="wind-stalk" data-speed="1.5" data-phase="2.1" style="transform-origin: 120px 300px;">
+        <path d="M120,300 Q135,200 165,95" stroke="#081716" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M165,95 Q205,105 220,130 Q188,118 165,95 Z" fill="#0d2623"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <!-- TRANSLUCENT HUD TERMINAL -->
+    <div class="hud-terminal">
+      <div>
+        <span class="hud-prompt">bbmkmoc@network:~$</span>
+        <span id="typewriterText">initializing creative hub...</span><span class="cursor-blink"></span>
+      </div>
+      <div class="live-pill">
+        <span class="pulse-dot"></span>
+        <span>SYSTEM ONLINE</span>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-badge">Official Digital Space</div>
+      <h1>BBMKMOC</h1>
+      <p>
+        Welcome to the BBMKMOC ecosystem—where sound design, custom hardware, interactive code, and digital culture collide in real time.
+      </p>
+      <div class="hero-actions">
+        <a href="#explore" class="btn btn-primary">Explore Modules</a>
+        <a href="https://github.com" target="_blank" class="btn btn-glass">View on GitHub &nearr;</a>
+      </div>
+    </header>
+
+    <!-- FEATURE CARDS -->
+    <main class="grid" id="explore">
+      <section class="card" style="--accent: var(--emerald);">
+        <div class="card-header">
+          <span class="orb"></span>
+          <h2>Sound & Studio Lab</h2>
+        </div>
+        <p>Original instrumentals, AI-assisted beat cookups, vocal engineering, and spatial audio experiments crafted from scratch.</p>
+        <div class="tag-row">
+          <span class="tag">FL Studio</span>
+          <span class="tag">BeatGen AI</span>
+          <span class="tag">Mix & Master</span>
+        </div>
+      </section>
+
+      <section class="card" style="--accent: var(--gold);">
+        <div class="card-header">
+          <span class="orb"></span>
+          <h2>Hardware & Embedded</h2>
+        </div>
+        <p>Custom microcontroller builds, wireless Pico 2 W web interfaces, sensors, and thermal printing automation tools.</p>
+        <div class="tag-row">
+          <span class="tag">Pico 2 W</span>
+          <span class="tag">CircuitPython</span>
+          <span class="tag">IoT Control</span>
+        </div>
+      </section>
+
+      <section class="card" style="--accent: var(--cyan);">
+        <div class="card-header">
+          <span class="orb"></span>
+          <h2>Interactive Worlds</h2>
+        </div>
+        <p>Full-stack web interfaces, custom NUI systems, and dynamic real-time mechanics designed for smooth user immersion.</p>
+        <div class="tag-row">
+          <span class="tag">HTML5 Canvas</span>
+          <span class="tag">Lua / FiveM</span>
+          <span class="tag">JavaScript</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 BBMKMOC &bull; Hosted Live on GitHub Pages</p>
+    </footer>
+  </div>
+
+  <!-- NATURAL WIND & FIREFLY PHYSICS SCRIPT -->
+  <script>
+    // 1. Typewriter Cycling Terminal Messages
+    const messages = [
+      "loading audio engines & visual shaders...",
+      "connected to BBMKMOC public node...",
+      "ready for drops, beats, and live builds."
+    ];
+    let msgIdx = 0, charIdx = 0, deleting = false;
+    const typeEl = document.getElementById("typewriterText");
+
+    function typeLoop() {
+      const current = messages[msgIdx];
+      if (!deleting) {
+        typeEl.textContent = current.slice(0, ++charIdx);
+        if (charIdx === current.length) {
+          deleting = true;
+          return setTimeout(typeLoop, 2200);
+        }
+      } else {
+        typeEl.textContent = current.slice(0, --charIdx);
+        if (charIdx === 0) {
+          deleting = false;
+          msgIdx = (msgIdx + 1) % messages.length;
+        }
+      }
+      setTimeout(typeLoop, deleting ? 30 : 55);
+    }
+    typeLoop();
+
+    // 2. Organic Wind Physics for Foliage
+    const stalks = document.querySelectorAll(".wind-stalk");
+    function animateWind(time) {
+      const t = time * 0.001;
+      stalks.forEach(stalk => {
+        const speed = parseFloat(stalk.dataset.speed);
+        const phase = parseFloat(stalk.dataset.phase);
+        const gust = Math.sin(t * speed + phase) * 4.5 + Math.sin(t * 0.4 + phase) * 2.5;
+        stalk.style.transform = `rotate(${gust.toFixed(2)}deg)`;
+      });
+      requestAnimationFrame(animateWind);
+    }
+    requestAnimationFrame(animateWind);
+
+    // 3. Floating Fireflies & Ambient Particles
+    const canvas = document.getElementById("ambientCanvas");
+    const ctx = canvas.getContext("2d");
+    let width, height, particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -Math.random() * 0.35 - 0.1,
+        alpha: Math.random(),
+        color: Math.random() > 0.35 ? "16, 185, 129" : "245, 158, 11"
+      });
+    }
+
+    function renderParticles() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx + Math.sin(p.y * 0.01) * 0.25;
+        p.y += p.vy;
+        p.alpha += (Math.random() - 0.5) * 0.04;
+        p.alpha = Math.max(0.15, Math.min(0.95, p.alpha));
+
+        if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = `rgba(${p.color}, 0.8)`;
+        ctx.fill();
+      });
+      requestAnimationFrame(renderParticles);
+    }
+    renderParticles();
+  </script>
+</body>
+</html>
